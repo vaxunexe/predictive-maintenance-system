@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pookie mod — Predictive Maintenance &amp; Machine Health</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=7" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">PM</div>
+        <div>
+          <div class="brand-title">Pookie mod</div>
+          <div class="brand-sub">Industrial Telemetry</div>
+        </div>
+      </div>
+
+      <div class="asset-box">
+        <div class="asset-label">MONITORED ASSET</div>
+        <div class="asset-name mono">MOTOR-IND-01</div>
+        <div class="asset-meta">3-Phase Induction Motor</div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Dashboard Sections">
+        <button class="nav-tab active" data-tab="live">
+          <span class="nav-dot"></span> Live Telemetry
+        </button>
+        <button class="nav-tab" data-tab="history">
+          <span class="nav-dot"></span> Analytics &amp; ML
+        </button>
+        <button class="nav-tab" data-tab="alerts">
+          <span class="nav-dot"></span> Alert Center
+          <span id="alertCountBadge" class="badge-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-control">
+          <label for="modeSelect">Telemetry Source</label>
+          <select id="modeSelect">
+            <option value="SIMULATION">Simulation (Synthetic)</option>
+            <option value="ESP32">ESP32 Hardware</option>
+          </select>
+        </div>
+        <div id="modeBadge" class="mode-badge mode-sim">
+          <span class="pulse-dot"></span>
+          <span id="modeBadgeText">SIMULATION MODE</span>
+        </div>
+        <a href="/api/export/csv" class="btn btn-outline btn-full" download>Export CSV Report</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Simulation Disclaimer -->
+      <div id="simBanner" class="sim-banner">
+        <strong>Simulation Mode Active:</strong> Generating synthetic motor telemetry for testing &amp; demonstration.
+        Simulated AI predictions are not validated real-world failure predictions.
+      </div>
+
+      <!-- TAB 1: LIVE MONITORING -->
+      <main id="tab-live" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h1>Live Machine Health</h1>
+            <p class="page-sub">Real-time sensor fusion, Random Forest classification &amp; Isolation Forest anomaly detection</p>
+          </div>
+          <div class="header-actions">
+            <div class="control-inline">
+              <label for="simProfile">Profile:</label>
+              <select id="simProfile">
+                <option value="healthy">Healthy Operation</option>
+                <option value="degrading">Progressive Degradation</option>
+                <option value="critical">Critical Fault</option>
+                <option value="intermittent">Intermittent Spikes</option>
+              </select>
+            </div>
+            <button id="toggleSimBtn" class="btn btn-primary">Pause Simulation</button>
+            <div class="sync-pill">
+              <span class="meta-label">Sync:</span>
+              <strong id="lastUpdated" class="mono">--</strong>
+            </div>
+          </div>
+        </header>
+
+        <!-- Command Center Top Grid -->
+        <section class="command-grid">
+          <!-- AI Health & Risk Column -->
+          <div class="ai-column">
+            <div class="card health-card">
+              <div class="card-header">
+                <span class="card-label">AI CONDITION CLASSIFICATION</span>
+                <span id="anomalyTag" class="anomaly-tag hidden">ANOMALY DETECTED</span>
+              </div>
+              <div class="health-status-row">
+                <div id="healthPill" class="health-pill healthy">Healthy</div>
+                <div class="confidence-box">
+                  <span class="meta-label">Confidence</span>
+                  <span id="confidenceValue" class="mono big-metric">--%</span>
+                </div>
+              </div>
+              <div class="prob-bars">
+                <div class="prob-item">
+                  <span>Healthy</span>
+                  <div class="bar-track"><div id="probHealthy" class="bar-fill healthy" style="width: 0%"></div></div>
+                  <span id="probHealthyText" class="mono">0%</span>
+                </div>
+                <div class="prob-item">
+                  <span>Warning</span>
+                  <div class="bar-track"><div id="probWarning" class="bar-fill warning" style="width: 0%"></div></div>
+                  <span id="probWarningText" class="mono">0%</span>
+                </div>
+                <div class="prob-item">
+                  <span>Critical</span>
+                  <div class="bar-track"><div id="probCritical" class="bar-fill critical" style="width: 0%"></div></div>
+                  <span id="probCriticalText" class="mono">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card risk-card">
+              <div class="card-header">
+                <span class="card-label">ESTIMATED FAILURE RISK</span>
+                <span id="anomalyScoreText" class="mono meta-label">ISO Score: --</span>
+              </div>
+              <div class="risk-display">
+                <span id="riskValue" class="risk-number mono">0.0%</span>
+                <span id="riskCaption" class="risk-caption">Low Risk</span>
+              </div>
+              <div class="risk-meter-track">
+                <div id="riskMeterFill" class="risk-meter-fill" style="width: 0%"></div>
+              </div>
+              <div class="risk-scale mono">
+                <span>0% Safe</span>
+                <span>50% Warning</span>
+                <span>100% Imminent</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2x2 Sensor KPI Matrix -->
+          <div class="kpi-grid">
+            <div class="card kpi-card" id="card-vibration">
+              <div class="kpi-top">
+                <span class="card-label">VIBRATION (RMS)</span>
+                <span class="kpi-limit mono">Warn &ge; 4.5 | Crit &ge; 7.1</span>
+              </div>
+              <div class="kpi-value"><span id="valVibration" class="mono">--</span> <small>mm/s</small></div>
+              <div class="kpi-status" id="statusVibration">Normal</div>
+            </div>
+
+            <div class="card kpi-card" id="card-temperature">
+              <div class="kpi-top">
+                <span class="card-label">MOTOR TEMPERATURE</span>
+                <span class="kpi-limit mono">Warn &ge; 70 | Crit &ge; 85</span>
+              </div>
+              <div class="kpi-value"><span id="valTemperature" class="mono">--</span> <small>&deg;C</small></div>
+              <div class="kpi-status" id="statusTemperature">Normal</div>
+            </div>
+
+            <div class="card kpi-card" id="card-rpm">
+              <div class="kpi-top">
+                <span class="card-label">MOTOR SPEED</span>
+                <span class="kpi-limit mono">Nominal: 1450–1520</span>
+              </div>
+              <div class="kpi-value"><span id="valRpm" class="mono">--</span> <small>RPM</small></div>
+              <div class="kpi-status" id="statusRpm">Normal</div>
+            </div>
+
+            <div class="card kpi-card" id="card-current">
+              <div class="kpi-top">
+                <span class="card-label">MOTOR CURRENT</span>
+                <span class="kpi-limit mono">Warn &ge; 14.5 | Crit &ge; 18.0</span>
+              </div>
+              <div class="kpi-value"><span id="valCurrent" class="mono">--</span> <small>A</small></div>
+              <div class="kpi-status" id="statusCurrent">Normal</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2x2 Real-Time Sensor Graphs -->
+        <section class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-header">
+              <span class="card-label">VIBRATION TELEMETRY (mm/s)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="vibrationChart"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <span class="card-label">THERMAL PROFILE (&deg;C)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="temperatureChart"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <span class="card-label">SHAFT SPEED (RPM)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="rpmChart"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <span class="card-label">PHASE CURRENT (A)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="currentChart"></canvas></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 2: HISTORICAL ANALYTICS & ML -->
+      <main id="tab-history" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Historical Analytics &amp; ML Performance</h1>
+            <p class="page-sub">Aggregated telemetry statistics, model evaluation metrics &amp; audit log</p>
+          </div>
+        </header>
+
+        <section class="stats-strip">
+          <div class="card stat-box">
+            <span class="card-label">TOTAL READINGS</span>
+            <span id="statTotal" class="mono stat-num">0</span>
+          </div>
+          <div class="card stat-box">
+            <span class="card-label">AVG / MAX VIBRATION</span>
+            <span id="statVib" class="mono stat-num">--</span>
+          </div>
+          <div class="card stat-box">
+            <span class="card-label">AVG / MAX TEMP</span>
+            <span id="statTemp" class="mono stat-num">--</span>
+          </div>
+          <div class="card stat-box">
+            <span class="card-label">AVG FAILURE RISK</span>
+            <span id="statRisk" class="mono stat-num">--</span>
+          </div>
+          <div class="card stat-box">
+            <span class="card-label">AI ANOMALIES</span>
+            <span id="statAnomalies" class="mono stat-num">0</span>
+          </div>
+        </section>
+
+        <section class="card ml-metrics-card">
+          <div class="card-header">
+            <span class="card-label">ML MODEL EVALUATION METRICS (RANDOM FOREST + ISOLATION FOREST)</span>
+            <span class="meta-label">Trained on synthetic motor dataset</span>
+          </div>
+          <div id="mlMetricsGrid" class="ml-metrics-grid">
+            <p class="meta-label">Loading model evaluation metrics...</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header table-header">
+            <span class="card-label">HISTORICAL TELEMETRY &amp; PREDICTIONS</span>
+            <div class="table-actions">
+              <select id="historyFilter">
+                <option value="">All Conditions</option>
+                <option value="Healthy">Healthy</option>
+                <option value="Warning">Warning</option>
+                <option value="Critical">Critical</option>
+              </select>
+              <button id="refreshHistoryBtn" class="btn btn-outline">Refresh</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC)</th>
+                  <th>Source</th>
+                  <th>Vibration</th>
+                  <th>Temp</th>
+                  <th>RPM</th>
+                  <th>Current</th>
+                  <th>Condition</th>
+                  <th>Risk %</th>
+                  <th>Confidence</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 3: ALERT MANAGEMENT -->
+      <main id="tab-alerts" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Alert Center</h1>
+            <p class="page-sub">Threshold violations, AI anomaly flags &amp; maintenance recommendations</p>
+          </div>
+          <button id="refreshAlertsBtn" class="btn btn-outline">Refresh Alerts</button>
+        </header>
+
+        <section class="card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Severity</th>
+                  <th>Category</th>
+                  <th>Alert Message</th>
+                  <th>Maintenance Recommendation</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="alertsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js?v=7"></script>
+</body>
+</html>

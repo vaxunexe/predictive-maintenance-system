@@ -1,0 +1,86 @@
+{
+  "trained_at": "2026-12-10T07:42:31.405662+00:00",
+  "dataset_rows": 3000,
+  "train_rows": 2400,
+  "test_rows": 600,
+  "features": [
+    "vibration",
+    "temperature",
+    "rpm",
+    "current"
+  ],
+  "note": "Trained on synthetic/simulated industrial motor telemetry for demonstration.",
+  "random_forest": {
+    "accuracy": 1.0,
+    "precision_weighted": 1.0,
+    "recall_weighted": 1.0,
+    "f1_weighted": 1.0,
+    "confusion_matrix": [
+      [
+        348,
+        0,
+        0
+      ],
+      [
+        0,
+        150,
+        0
+      ],
+      [
+        0,
+        0,
+        102
+      ]
+    ],
+    "labels": [
+      "Healthy",
+      "Warning",
+      "Critical"
+    ],
+    "classification_report": {
+      "Healthy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 348.0
+      },
+      "Warning": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 150.0
+      },
+      "Critical": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 102.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 600.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 600.0
+      }
+    },
+    "feature_importances": {
+      "vibration": 0.5416,
+      "temperature": 0.1169,
+      "rpm": 0.0899,
+      "current": 0.2516
+    }
+  },
+  "isolation_forest": {
+    "anomaly_accuracy": 0.9733,
+    "anomaly_precision": 0.9403,
+    "anomaly_recall": 1.0,
+    "anomaly_f1": 0.9692
+  }
+}
