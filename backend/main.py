@@ -62,7 +62,26 @@ class AppState:
         self._sim_task: Optional[asyncio.Task] = None
 
 
-state = AppState()
+_state: Optional[AppState] = None
+
+
+def get_state() -> AppState:
+    """Lazily initialize AppState so module import never fails in serverless runtimes."""
+    global _state
+    if _state is None:
+        _state = AppState()
+    return _state
+
+
+class _LazyStateProxy:
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_state(), name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        setattr(get_state(), name, value)
+
+
+state: Any = _LazyStateProxy()
 
 
 def process_reading(payload: SensorReadingInput) -> TelemetryRecordResponse:
