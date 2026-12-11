@@ -4,6 +4,7 @@ import asyncio
 import csv
 import io
 import logging
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -160,7 +161,8 @@ async def lifespan(app: FastAPI):
                     source="SIMULATION",
                 )
             )
-    state._sim_task = asyncio.create_task(_simulation_loop())
+    if not os.environ.get("VERCEL"):
+        state._sim_task = asyncio.create_task(_simulation_loop())
     logger.info("Predictive Maintenance Backend started in %s mode.", state.mode)
     try:
         yield
@@ -213,6 +215,19 @@ def ingest_sensor_reading(payload: SensorReadingInput) -> TelemetryRecordRespons
 @app.get("/api/dashboard/live")
 def get_live_dashboard(limit: int = Query(default=40, ge=5, le=200)) -> Dict[str, Any]:
     """Return latest telemetry, chart series, alerts, and summary stats."""
+    # On serverless (Vercel), generate a fresh simulated sample on each poll
+    if os.environ.get("VERCEL") and state.mode == "SIMULATION" and state.sim_enabled:
+        sample = state.simulator.next_reading()
+        process_reading(
+            SensorReadingInput(
+                machine_id=DEFAULT_MACHINE_ID,
+                vibration=sample["vibration"],
+                temperature=sample["temperature"],
+                rpm=sample["rpm"],
+                current=sample["current"],
+                source="SIMULATION",
+            )
+        )
     recent_desc = state.db.get_recent_readings(limit=limit)
     latest = recent_desc[0] if recent_desc else None
     chart_series = list(reversed(recent_desc))
