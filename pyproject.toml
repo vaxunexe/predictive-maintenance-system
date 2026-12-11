@@ -1,2 +1,16 @@
+[project]
+name = "predictive-maintenance-system"
+version = "1.0.0"
+description = "AI-Powered Predictive Maintenance and Machine Health Monitoring System"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.5.0",
+    "joblib>=1.4.0",
+    "pydantic>=2.7.0",
+]
+
 [tool.vercel]
 entrypoint = "backend.main:app"
