@@ -1,10 +1,15 @@
 """Centralized configuration, file paths, and industrial sensor thresholds."""
 
+import os
 from pathlib import Path
 from typing import Dict, List
 
 BASE_DIR: Path = Path(__file__).resolve().parent.parent
-DATA_DIR: Path = BASE_DIR / "data"
+# Vercel serverless functions have a read-only filesystem except /tmp
+if os.environ.get("VERCEL"):
+    DATA_DIR: Path = Path("/tmp/predictive_maintenance_data")
+else:
+    DATA_DIR: Path = BASE_DIR / "data"
 DB_PATH: Path = DATA_DIR / "predictive_maintenance.db"
 ML_DIR: Path = BASE_DIR / "ml"
 ML_DATA_DIR: Path = ML_DIR / "data"
