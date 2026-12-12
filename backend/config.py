@@ -14,7 +14,7 @@ DB_PATH: Path = DATA_DIR / "predictive_maintenance.db"
 ML_DIR: Path = BASE_DIR / "ml"
 ML_DATA_DIR: Path = ML_DIR / "data"
 ML_ARTIFACTS_DIR: Path = ML_DIR / "artifacts"
-FRONTEND_DIR: Path = BASE_DIR / "frontend"
+FRONTEND_DIR: Path = Path(__file__).resolve().parent / "static"
 
 FEATURE_COLUMNS: List[str] = ["vibration", "temperature", "rpm", "current"]
 CONDITION_LABELS: List[str] = ["Healthy", "Warning", "Critical"]

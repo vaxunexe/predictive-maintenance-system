@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "backend/static",
+  "installCommand": "npm install",
+  "devCommand": "npm run dev",
+  "framework": "vite",
+  "functions": {
+    "backend/main.py": {
+      "runtime": "python3.11",
+      "maxDuration": 30
+    }
+  },
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "backend/main.py"
+    },
+    {
+      "src": "/assets/(.*)",
+      "dest": "backend/static/assets/$1"
+    },
+    {
+      "src": "/favicon.svg",
+      "dest": "backend/static/favicon.svg"
+    },
+    {
+      "src": "/icons.svg",
+      "dest": "backend/static/icons.svg"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "backend/static/index.html"
+    }
+  ],
+  "env": {
+    "VERCEL": "1"
+  }
+}

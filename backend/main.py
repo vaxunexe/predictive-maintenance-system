@@ -388,13 +388,27 @@ def clear_history() -> Dict[str, Any]:
     return {"cleared": True}
 
 
-# Serve frontend static files (both /static and relative /css, /js for GitHub Pages compatibility)
+# Serve frontend static files - mount assets and root files
 if FRONTEND_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
-    if (FRONTEND_DIR / "css").exists():
-        app.mount("/css", StaticFiles(directory=str(FRONTEND_DIR / "css")), name="css")
-    if (FRONTEND_DIR / "js").exists():
-        app.mount("/js", StaticFiles(directory=str(FRONTEND_DIR / "js")), name="js")
+    # Mount /assets/ for JS/CSS bundles (index.html references /assets/...)
+    assets_dir = FRONTEND_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    # Serve favicon.svg, icons.svg from root
+    @app.get("/favicon.svg")
+    def serve_favicon():
+        favicon_path = FRONTEND_DIR / "favicon.svg"
+        if favicon_path.exists():
+            return FileResponse(str(favicon_path))
+        raise HTTPException(status_code=404, detail="Favicon not found")
+
+    @app.get("/icons.svg")
+    def serve_icons():
+        icons_path = FRONTEND_DIR / "icons.svg"
+        if icons_path.exists():
+            return FileResponse(str(icons_path))
+        raise HTTPException(status_code=404, detail="Icons not found")
 
 
 @app.get("/")
